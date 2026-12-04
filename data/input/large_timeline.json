@@ -1,0 +1,196 @@
+
+{
+    "name": "Large Timeline",
+    "events": [
+        {
+            "id": "E1",
+            "name": "Person A is born",
+            "timestamp": 2000,
+            "affected_entities": ["Person A"],
+            "dependencies": [],
+            "consequences": ["Person A exists"],
+            "modification_cost": 10
+        },
+        {
+            "id": "E2",
+            "name": "Person A starts school",
+            "timestamp": 2006,
+            "affected_entities": ["Person A"],
+            "dependencies": ["E1"],
+            "consequences": ["Education begins"],
+            "modification_cost": 4
+        },
+        {
+            "id": "E3",
+            "name": "Person A studies physics",
+            "timestamp": 2018,
+            "affected_entities": ["Person A"],
+            "dependencies": ["E2"],
+            "consequences": ["Physics knowledge acquired"],
+            "modification_cost": 5
+        },
+        {
+            "id": "E4",
+            "name": "Person A discovers time travel",
+            "timestamp": 2025,
+            "affected_entities": ["Person A"],
+            "dependencies": ["E3"],
+            "consequences": ["Time travel is discovered"],
+            "modification_cost": 8
+        },
+        {
+            "id": "E5",
+            "name": "Person A travels to the past",
+            "timestamp": 2030,
+            "affected_entities": ["Person A"],
+            "dependencies": ["E4"],
+            "consequences": ["Person A travels to 1995"],
+            "modification_cost": 6,
+            "is_time_travel": true,
+            "destination_time": 1995
+        },
+        {
+            "id": "E6",
+            "name": "Person A changes the past",
+            "timestamp": 1995,
+            "affected_entities": ["Person A", "Ancestor A"],
+            "dependencies": ["E5"],
+            "consequences": ["Ancestor A is prevented from having a child"],
+            "modification_cost": 7
+        },
+        {
+            "id": "E7",
+            "name": "Person B is born",
+            "timestamp": 2002,
+            "affected_entities": ["Person B"],
+            "dependencies": ["E1"],
+            "consequences": ["Person B exists"],
+            "modification_cost": 5
+        },
+        {
+            "id": "E8",
+            "name": "Person B starts university",
+            "timestamp": 2020,
+            "affected_entities": ["Person B"],
+            "dependencies": ["E7"],
+            "consequences": ["University studies begin"],
+            "modification_cost": 4
+        },
+        {
+            "id": "E9",
+            "name": "Person B develops a new technology",
+            "timestamp": 2024,
+            "affected_entities": ["Person B"],
+            "dependencies": ["E8"],
+            "consequences": ["New technology is developed"],
+            "modification_cost": 9
+        },
+        {
+            "id": "E10",
+            "name": "Person C is born",
+            "timestamp": 2005,
+            "affected_entities": ["Person C"],
+            "dependencies": ["E1"],
+            "consequences": ["Person C exists"],
+            "modification_cost": 3
+        },
+        {
+            "id": "E11",
+            "name": "Person C becomes a scientist",
+            "timestamp": 2026,
+            "affected_entities": ["Person C"],
+            "dependencies": ["E10"],
+            "consequences": ["Scientific research advances"],
+            "modification_cost": 6
+        },
+        {
+            "id": "E12",
+            "name": "Person D is born",
+            "timestamp": 2008,
+            "affected_entities": ["Person D"],
+            "dependencies": ["E1"],
+            "consequences": ["Person D exists"],
+            "modification_cost": 4
+        },
+        {
+            "id": "E13",
+            "name": "Person D becomes an engineer",
+            "timestamp": 2028,
+            "affected_entities": ["Person D"],
+            "dependencies": ["E12"],
+            "consequences": ["Engineering knowledge acquired"],
+            "modification_cost": 5
+        },
+        {
+            "id": "E14",
+            "name": "Person E is born",
+            "timestamp": 2010,
+            "affected_entities": ["Person E"],
+            "dependencies": ["E1"],
+            "consequences": ["Person E exists"],
+            "modification_cost": 3
+        },
+        {
+            "id": "E15",
+            "name": "Person E becomes a researcher",
+            "timestamp": 2030,
+            "affected_entities": ["Person E"],
+            "dependencies": ["E14"],
+            "consequences": ["Research activities begin"],
+            "modification_cost": 6
+        },
+        {
+            "id": "E16",
+            "name": "Person B shares the technology",
+            "timestamp": 2032,
+            "affected_entities": ["Person B", "Person C"],
+            "dependencies": ["E9", "E11"],
+            "consequences": ["Technology is shared"],
+            "modification_cost": 5
+        },
+        {
+            "id": "E17",
+            "name": "Person C improves the technology",
+            "timestamp": 2035,
+            "affected_entities": ["Person C", "Person D"],
+            "dependencies": ["E16", "E13"],
+            "consequences": ["Technology is improved"],
+            "modification_cost": 7
+        },
+        {
+            "id": "E18",
+            "name": "Person D tests the technology",
+            "timestamp": 2038,
+            "affected_entities": ["Person D"],
+            "dependencies": ["E17"],
+            "consequences": ["Technology is tested"],
+            "modification_cost": 5
+        },
+        {
+            "id": "E19",
+            "name": "Person E documents the results",
+            "timestamp": 2040,
+            "affected_entities": ["Person E"],
+            "dependencies": ["E15", "E18"],
+            "consequences": ["Research results are documented"],
+            "modification_cost": 4
+        },
+        {
+            "id": "E20",
+            "name": "Person A returns to the future",
+            "timestamp": 2045,
+            "affected_entities": ["Person A"],
+            "dependencies": ["E6", "E19"],
+            "consequences": ["Person A returns to the future"],
+            "modification_cost": 8
+        }
+    ],
+    "time_travel_operations": [
+        {
+            "operation_id": "T1",
+            "operation_type": "prevent",
+            "target_event_id": "E5",
+            "cost": 7
+        }
+    ]
+}

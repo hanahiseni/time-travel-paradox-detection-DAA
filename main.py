@@ -45,7 +45,7 @@ def load_timeline(file_path):
 
 
 def main():
-    timeline = load_timeline("data/input/sample_timeline.json")
+    timeline = load_timeline("data/input/small_timeline.json")
 
     metrics = PerformanceMetrics()
     metrics.start()

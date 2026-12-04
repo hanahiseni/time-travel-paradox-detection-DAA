@@ -1,0 +1,89 @@
+
+{
+    "name": "Medium Timeline",
+    "events": [
+        {
+            "id": "E1",
+            "name": "Person A is born",
+            "timestamp": 2000,
+            "affected_entities": ["Person A"],
+            "dependencies": [],
+            "consequences": ["Person A exists"],
+            "modification_cost": 10
+        },
+        {
+            "id": "E2",
+            "name": "Person A discovers time travel",
+            "timestamp": 2020,
+            "affected_entities": ["Person A"],
+            "dependencies": ["E1"],
+            "consequences": ["Time travel is discovered"],
+            "modification_cost": 8
+        },
+        {
+            "id": "E3",
+            "name": "Person A travels to the past",
+            "timestamp": 2025,
+            "affected_entities": ["Person A"],
+            "dependencies": ["E2"],
+            "consequences": ["Person A travels to 1995"],
+            "modification_cost": 5,
+            "is_time_travel": true,
+            "destination_time": 1995
+        },
+        {
+            "id": "E4",
+            "name": "Person A changes the past",
+            "timestamp": 1995,
+            "affected_entities": ["Person A", "Ancestor A"],
+            "dependencies": ["E3"],
+            "consequences": ["Ancestor A is prevented from having a child"],
+            "modification_cost": 6
+        },
+        {
+            "id": "E5",
+            "name": "Person B is born",
+            "timestamp": 2005,
+            "affected_entities": ["Person B"],
+            "dependencies": ["E1"],
+            "consequences": ["Person B exists"],
+            "modification_cost": 4
+        },
+        {
+            "id": "E6",
+            "name": "Person B starts a research project",
+            "timestamp": 2022,
+            "affected_entities": ["Person B"],
+            "dependencies": ["E5"],
+            "consequences": ["Research project begins"],
+            "modification_cost": 7
+        },
+        {
+            "id": "E7",
+            "name": "Person C is born",
+            "timestamp": 2010,
+            "affected_entities": ["Person C"],
+            "dependencies": ["E1"],
+            "consequences": ["Person C exists"],
+            "modification_cost": 3
+        },
+        {
+            "id": "E8",
+            "name": "Person C becomes a scientist",
+            "timestamp": 2030,
+            "affected_entities": ["Person C"],
+            "dependencies": ["E7"],
+            "consequences": ["Scientific research advances"],
+            "modification_cost": 5
+        }
+    ],
+    "time_travel_operations": [
+        {
+            "operation_id": "T1",
+            "operation_type": "prevent",
+            "target_event_id": "E3",
+            "cost": 7
+        }
+    ]
+}
+

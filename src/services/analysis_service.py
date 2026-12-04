@@ -5,6 +5,7 @@ from src.algorithms.paradox_detection import detect_paradoxes
 from src.algorithms.timeline_validation import validate_timeline
 from src.algorithms.topological_sort import topological_sort
 from src.algorithms.algorithm_comparison import compare_algorithms
+from src.algorithms.alternative_timelines import generate_alternative_timelines
 from src.algorithms.timeline_repair import (
     find_minimum_repair,
     build_graph
@@ -22,6 +23,14 @@ class AnalysisService:
         validation = validate_timeline(timeline, graph)
         paradoxes = detect_paradoxes(timeline, graph)
         comparison = compare_algorithms(graph)
+
+        alternative_metrics = {}
+
+        alternatives = generate_alternative_timelines(
+            timeline,
+            max_alternatives=5,
+            metrics=alternative_metrics
+        )
 
         repair = find_minimum_repair(
             timeline,
@@ -90,5 +99,7 @@ class AnalysisService:
             "paradoxes": paradoxes,
             "topological_order": topological_sort(graph),
             "algorithm_comparison": comparison,
+            "alternative_timelines": alternatives,
+            "alternative_metrics": alternative_metrics,
             "repair": repair_result
         }

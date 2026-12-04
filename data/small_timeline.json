@@ -1,35 +1,45 @@
 
 {
-    "name": "Simple Timeline",
+    "name": "Small Timeline",
     "events": [
         {
             "id": "E1",
             "name": "Person is born",
             "timestamp": 2000,
-            "cost": 5
+            "affected_entities": ["Person A"],
+            "dependencies": [],
+            "consequences": ["Person A exists"],
+            "modification_cost": 5
         },
         {
             "id": "E2",
             "name": "Person discovers time travel",
             "timestamp": 2020,
-            "cost": 10
+            "affected_entities": ["Person A"],
+            "dependencies": ["E1"],
+            "consequences": ["Time travel is discovered"],
+            "modification_cost": 10
         },
         {
             "id": "E3",
             "name": "Person travels to the past",
             "timestamp": 1990,
-            "cost": 4
+            "affected_entities": ["Person A"],
+            "dependencies": ["E2"],
+            "consequences": ["Person A travels to 1990"],
+            "modification_cost": 4,
+            "is_time_travel": true,
+            "destination_time": 1990
         },
         {
             "id": "E4",
             "name": "Person changes history",
             "timestamp": 1995,
-            "cost": 6
+            "affected_entities": ["Person A"],
+            "dependencies": ["E3"],
+            "consequences": ["History is changed"],
+            "modification_cost": 6
         }
     ],
-    "dependencies": [
-        ["E1", "E2"],
-        ["E2", "E3"],
-        ["E3", "E4"]
-    ]
-} 
+    "time_travel_operations": []
+}
