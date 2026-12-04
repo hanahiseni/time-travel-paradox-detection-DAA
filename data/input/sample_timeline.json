@@ -71,7 +71,7 @@
         {
             "operation_id": "T1",
             "operation_type": "prevent",
-            "target_event_id": "E1",
+            "target_event_id": "E3",
             "cost": 4
         }
     ]

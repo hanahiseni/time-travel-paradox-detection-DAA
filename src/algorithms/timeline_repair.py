@@ -1,3 +1,4 @@
+
 import heapq
 from itertools import count
 from copy import deepcopy
@@ -21,40 +22,88 @@ def build_graph(timeline):
     return graph
 
 
+def remove_dependent_events(timeline, event_id):
+    events_to_remove = {event_id}
+
+    changed = True
+
+    while changed:
+        changed = False
+
+        for event in timeline.get_all_events():
+            if event.id in events_to_remove:
+                continue
+
+            if any(
+                dependency in events_to_remove
+                for dependency in event.dependencies
+            ):
+                events_to_remove.add(event.id)
+                changed = True
+
+    for current_id in events_to_remove:
+        timeline.remove_event(current_id)
+
+    return True
+
+
+def mark_operation_applied(timeline, operation):
+    timeline.time_travel_operations = [
+        item
+        for item in timeline.time_travel_operations
+        if item.operation_id != operation.operation_id
+    ]
+
+
 def apply_repair(timeline, operation):
     if operation.operation_type == "remove":
-        return timeline.remove_event(operation.target_event_id)
+        if not timeline.event_exists(operation.target_event_id):
+            return False
 
-    if operation.operation_type == "modify":
-        return timeline.update_event(
+        result = remove_dependent_events(
+            timeline,
+            operation.target_event_id
+        )
+
+    elif operation.operation_type == "modify":
+        result = timeline.update_event(
             operation.target_event_id,
             **operation.modifications
         )
 
-    if operation.operation_type == "delay":
-        return timeline.update_event(
+    elif operation.operation_type == "delay":
+        if operation.new_timestamp is None:
+            return False
+
+        result = timeline.update_event(
             operation.target_event_id,
             timestamp=operation.new_timestamp
         )
 
-    if operation.operation_type == "prevent":
-        original_count = len(timeline.time_travel_operations)
+    elif operation.operation_type == "prevent":
+        event = timeline.get_event(operation.target_event_id)
 
-        timeline.time_travel_operations = [
-            item for item in timeline.time_travel_operations
-            if item.target_event_id != operation.target_event_id
-        ]
+        if event is None or not event.is_time_travel:
+            return False
 
-        return len(timeline.time_travel_operations) < original_count
+        result = remove_dependent_events(
+            timeline,
+            operation.target_event_id
+        )
 
-    return False
+    else:
+        return False
+
+    if result:
+        mark_operation_applied(timeline, operation)
+
+    return result
 
 
 def is_consistent(timeline):
     graph = build_graph(timeline)
 
     validation = validate_timeline(timeline, graph)
-
     paradoxes = detect_paradoxes(timeline, graph)
 
     return validation["is_valid"] and len(paradoxes) == 0
@@ -63,6 +112,7 @@ def is_consistent(timeline):
 def find_minimum_repair(timeline, repair_operations, max_states=1000):
     queue = []
     counter = count()
+    visited = set()
 
     heapq.heappush(
         queue,
@@ -76,6 +126,20 @@ def find_minimum_repair(timeline, repair_operations, max_states=1000):
             heapq.heappop(queue)
         )
 
+        state = tuple(
+            (
+                event.id,
+                event.timestamp,
+                event.is_time_travel,
+                tuple(event.dependencies)
+            )
+            for event in current_timeline.get_all_events()
+        )
+
+        if state in visited:
+            continue
+
+        visited.add(state)
         explored += 1
 
         if is_consistent(current_timeline):
@@ -89,7 +153,6 @@ def find_minimum_repair(timeline, repair_operations, max_states=1000):
 
         for index in range(start_index, len(repair_operations)):
             operation = repair_operations[index]
-
             new_timeline = deepcopy(current_timeline)
 
             if not apply_repair(new_timeline, operation):

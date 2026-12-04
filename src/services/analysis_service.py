@@ -1,9 +1,14 @@
+
 from src.services.timeline_service import TimelineService
 
 from src.algorithms.paradox_detection import detect_paradoxes
 from src.algorithms.timeline_validation import validate_timeline
 from src.algorithms.topological_sort import topological_sort
 from src.algorithms.algorithm_comparison import compare_algorithms
+from src.algorithms.timeline_repair import (
+    find_minimum_repair,
+    build_graph
+)
 
 
 class AnalysisService:
@@ -15,10 +20,64 @@ class AnalysisService:
         graph = self.timeline_service.build_graph(timeline)
 
         validation = validate_timeline(timeline, graph)
-
         paradoxes = detect_paradoxes(timeline, graph)
-
         comparison = compare_algorithms(graph)
+
+        repair = find_minimum_repair(
+            timeline,
+            timeline.get_time_travel_operations()
+        )
+
+        repair_result = {
+            "repair_found": repair["repair_found"],
+            "total_cost": repair["total_cost"],
+            "explored_timelines": repair["explored_timelines"],
+            "repair_operations": [],
+            "repaired_timeline": None,
+            "is_consistent": False
+        }
+
+        if repair["repair_found"]:
+            repaired_timeline = repair["repaired_timeline"]
+            repaired_graph = build_graph(repaired_timeline)
+
+            repaired_validation = validate_timeline(
+                repaired_timeline,
+                repaired_graph
+            )
+
+            repaired_paradoxes = detect_paradoxes(
+                repaired_timeline,
+                repaired_graph
+            )
+
+            repair_result["is_consistent"] = (
+                repaired_validation["is_valid"]
+                and len(repaired_paradoxes) == 0
+            )
+
+            repair_result["repaired_timeline"] = {
+                "timeline_name": repaired_timeline.name,
+                "events": [
+                    {
+                        "id": event.id,
+                        "name": event.name,
+                        "timestamp": event.timestamp,
+                        "is_time_travel": event.is_time_travel
+                    }
+                    for event in repaired_timeline.get_all_events()
+                ]
+            }
+
+            repair_result["repair_operations"] = [
+                {
+                    "operation_id": operation.operation_id,
+                    "operation_type": operation.operation_type,
+                    "target_event_id": operation.target_event_id,
+                    "cost": operation.cost
+                }
+                for operation in repair["repair_operations"]
+            ]
 
         return {
             "timeline_summary": self.timeline_service.get_timeline_summary(
@@ -30,5 +89,6 @@ class AnalysisService:
             "validation": validation,
             "paradoxes": paradoxes,
             "topological_order": topological_sort(graph),
-            "algorithm_comparison": comparison
+            "algorithm_comparison": comparison,
+            "repair": repair_result
         }
