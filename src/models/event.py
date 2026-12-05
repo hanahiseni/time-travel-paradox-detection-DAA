@@ -1,4 +1,3 @@
-
 class Event:
 
     def __init__(
@@ -12,7 +11,8 @@ class Event:
         consequences=None,
         modification_cost=1,
         is_time_travel=False,
-        destination_time=None
+        destination_time=None,
+        contradicts_event_id=None
     ):
         self.id = id
         self.name = name
@@ -26,4 +26,4 @@ class Event:
         self.modification_cost = modification_cost
         self.is_time_travel = is_time_travel
         self.destination_time = destination_time
-
+        self.contradicts_event_id = contradicts_event_id
