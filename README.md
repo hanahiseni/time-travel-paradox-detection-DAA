@@ -58,32 +58,38 @@ time-travel-paradox-detection-DAA/
 │   │   ├── scc.py
 │   │   ├── timeline_repair.py
 │   │   ├── timeline_validation.py
-│   │   └── topological_sort.py
+│   │   ├── topological_sort.py
+│   │   └── __init__.py
 │   │
 │   ├── models/
 │   │   ├── event.py
 │   │   ├── timeline_model.py
-│   │   └── time_travel_operation.py
+│   │   ├── time_travel_operation.py
+│   │   └── __init__.py
 │   │
 │   ├── optimization/
-│   │   └── branch_bound.py
+│   │   ├── branch_bound.py
+│   │   └── __init__.py
+│   │
+│   ├── paradox/
+│   │   └── __init__.py
 │   │
 │   ├── services/
 │   │   ├── analysis_service.py
-│   │   └── timeline_service.py
+│   │   ├── timeline_service.py
+│   │   └── __init__.py
 │   │
 │   └── utils/
-│       ├── data_loader.py
-│       ├── data_saver.py
 │       ├── performance_metrics.py
-│       └── report.py
+│       └── __init__.py
 │
 ├── tests/
+│   ├── test_alternatives.py
 │   ├── test_graph.py
 │   ├── test_paradox.py
+│   ├── test_performance.py
 │   ├── test_repair.py
-│   ├── test_alternatives.py
-│   └── test_performance.py
+│   └── __init__.py
 │
 ├── main.py
 ├── README.md
@@ -97,6 +103,8 @@ The project includes three main test scenarios:
 - **Small Timeline:** Tests the system with 4 events.
 - **Medium Timeline:** Tests the system with 8 events.
 - **Large Timeline:** Tests the system with 20 events.
+
+An additional sample timeline is provided as an example.
 
 Input timelines are stored in JSON format and contain event information, causal dependencies, and time-travel operations.
 
@@ -127,7 +135,7 @@ Run the application:
 py main.py
 ```
 
-The application analyzes the small, medium, and large timelines and displays the results.
+The application analyzes the small, medium, and large timelines and displays the results in the console.
 
 ## Testing
 
