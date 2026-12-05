@@ -24,7 +24,8 @@ def load_timeline(file_path):
             consequences=event_data.get("consequences", []),
             modification_cost=event_data.get("modification_cost", 1),
             is_time_travel=event_data.get("is_time_travel", False),
-            destination_time=event_data.get("destination_time")
+            destination_time=event_data.get("destination_time"),
+            contradicts_event_id=event_data.get("contradicts_event_id")
         )
 
         timeline.add_event(event)
@@ -83,5 +84,3 @@ if __name__ == "__main__":
     main()
 
 
-if __name__ == "__main__":
-    main()
