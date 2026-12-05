@@ -1,9 +1,9 @@
 
-from src.algorithms.scc import find_strongly_connected_components
+from src.algorithms.scc import find_scc
 
 
 def analyze_paradoxes(graph):
-    components = find_strongly_connected_components(graph)
+    components = find_scc(graph)
 
     paradoxes = []
 

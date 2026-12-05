@@ -1,4 +1,3 @@
-
 def detect_cycle(graph):
     visited = set()
     recursion_stack = set()
@@ -8,11 +7,9 @@ def detect_cycle(graph):
         recursion_stack.add(node)
 
         for neighbor in graph.get_neighbors(node):
-
             if neighbor not in visited:
                 if dfs(neighbor):
                     return True
-
             elif neighbor in recursion_stack:
                 return True
 
@@ -25,4 +22,3 @@ def detect_cycle(graph):
                 return True
 
     return False
-
