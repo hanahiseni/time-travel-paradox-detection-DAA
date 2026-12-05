@@ -30,7 +30,7 @@ def topological_sort(graph):
             if in_degree[neighbor] == 0:
                 queue.append(neighbor)
 
-    if len(result) != len(graph.get_nodes()):
+    if len(result) != graph.get_node_count():
         return None
 
     return result
