@@ -45,19 +45,42 @@ def load_timeline(file_path):
 
 
 def main():
-    timeline = load_timeline("data/input/large_timeline.json")
-
-    metrics = PerformanceMetrics()
-    metrics.start()
+    timeline_files = [
+        "data/input/small_timeline.json",
+        "data/input/medium_timeline.json",
+        "data/input/large_timeline.json"
+    ]
 
     analysis_service = AnalysisService()
-    results = analysis_service.analyze_timeline(timeline)
 
-    performance = metrics.stop()
+    for file_path in timeline_files:
+        timeline = load_timeline(file_path)
 
-    results["performance"] = performance
+        metrics = PerformanceMetrics()
+        metrics.start()
 
-    print(json.dumps(results, indent=4, ensure_ascii=False, default=str))
+        results = analysis_service.analyze_timeline(timeline)
+
+        performance = metrics.stop()
+
+        results["performance"] = performance
+
+        print("\n" + "=" * 70)
+        print(f"ANALYSIS: {timeline.name}")
+        print("=" * 70)
+
+        print(
+            json.dumps(
+                results,
+                indent=4,
+                ensure_ascii=False,
+                default=str
+            )
+        )
+
+
+if __name__ == "__main__":
+    main()
 
 
 if __name__ == "__main__":

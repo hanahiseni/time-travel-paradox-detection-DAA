@@ -23,7 +23,7 @@
         {
             "id": "E3",
             "name": "Person travels to the past",
-            "timestamp": 1990,
+            "timestamp": 2025,
             "affected_entities": ["Person A"],
             "dependencies": ["E2"],
             "consequences": ["Person A travels to 1990"],

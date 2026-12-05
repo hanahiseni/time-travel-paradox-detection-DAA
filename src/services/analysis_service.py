@@ -38,13 +38,16 @@ class AnalysisService:
         )
 
         repair_result = {
-            "repair_found": repair["repair_found"],
-            "total_cost": repair["total_cost"],
-            "explored_timelines": repair["explored_timelines"],
-            "repair_operations": [],
-            "repaired_timeline": None,
-            "is_consistent": False
-        }
+    "repair_found": repair["repair_found"],
+    "total_cost": repair["total_cost"],
+    "explored_timelines": repair["explored_timelines"],
+    "pruned_states": repair.get("pruned_states", 0),
+    "search_limit_reached": repair.get("search_limit_reached", False),
+    "optimality_proven": repair.get("optimality_proven", False),
+    "repair_operations": [],
+    "repaired_timeline": None,
+    "is_consistent": False
+}
 
         if repair["repair_found"]:
             repaired_timeline = repair["repaired_timeline"]

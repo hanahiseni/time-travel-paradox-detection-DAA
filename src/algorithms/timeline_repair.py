@@ -1,11 +1,8 @@
 
-import heapq
-from itertools import count
-from copy import deepcopy
-
 from src.algorithms.graph import Graph
 from src.algorithms.timeline_validation import validate_timeline
 from src.algorithms.paradox_detection import detect_paradoxes
+from src.optimization.branch_bound import branch_and_bound
 
 
 def build_graph(timeline):
@@ -110,71 +107,11 @@ def is_consistent(timeline):
 
 
 def find_minimum_repair(timeline, repair_operations, max_states=1000):
-    queue = []
-    counter = count()
-    visited = set()
-
-    heapq.heappush(
-        queue,
-        (0, next(counter), 0, deepcopy(timeline), [])
+    return branch_and_bound(
+        timeline=timeline,
+        repair_operations=repair_operations,
+        apply_repair=apply_repair,
+        is_consistent=is_consistent,
+        max_states=max_states
     )
-
-    explored = 0
-
-    while queue and explored < max_states:
-        cost, _, start_index, current_timeline, applied = (
-            heapq.heappop(queue)
-        )
-
-        state = tuple(
-            (
-                event.id,
-                event.timestamp,
-                event.is_time_travel,
-                tuple(event.dependencies)
-            )
-            for event in current_timeline.get_all_events()
-        )
-
-        if state in visited:
-            continue
-
-        visited.add(state)
-        explored += 1
-
-        if is_consistent(current_timeline):
-            return {
-                "repaired_timeline": current_timeline,
-                "repair_operations": applied,
-                "total_cost": cost,
-                "explored_timelines": explored,
-                "repair_found": True
-            }
-
-        for index in range(start_index, len(repair_operations)):
-            operation = repair_operations[index]
-            new_timeline = deepcopy(current_timeline)
-
-            if not apply_repair(new_timeline, operation):
-                continue
-
-            new_applied = applied + [operation]
-
-            heapq.heappush(
-                queue,
-                (
-                    cost + operation.cost,
-                    next(counter),
-                    index + 1,
-                    new_timeline,
-                    new_applied
-                )
-            )
-
-    return {
-        "repaired_timeline": None,
-        "repair_operations": [],
-        "total_cost": None,
-        "explored_timelines": explored,
-        "repair_found": False
-    }
+ 
