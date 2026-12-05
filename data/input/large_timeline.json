@@ -56,7 +56,8 @@
             "affected_entities": ["Person A", "Ancestor A"],
             "dependencies": ["E5"],
             "consequences": ["Ancestor A is prevented from having a child"],
-            "modification_cost": 7
+            "modification_cost": 7,
+            "contradicts_event_id": "E1"
         },
         {
             "id": "E7",
