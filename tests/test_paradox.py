@@ -15,14 +15,18 @@ class TestParadoxDetection(unittest.TestCase):
         timestamp,
         affected_entities=None,
         consequences=None,
-        is_time_travel=False
+        is_time_travel=False,
+        name="",
+        contradicts_event_id=None
     ):
         return SimpleNamespace(
             id=event_id,
+            name=name,
             timestamp=timestamp,
             affected_entities=affected_entities or [],
             consequences=consequences or [],
-            is_time_travel=is_time_travel
+            is_time_travel=is_time_travel,
+            contradicts_event_id=contradicts_event_id
         )
 
     def create_timeline(self, events):
@@ -49,13 +53,15 @@ class TestParadoxDetection(unittest.TestCase):
             self.create_event(
                 "E1",
                 2000,
-                affected_entities=["Traveler"]
+                affected_entities=["Traveler"],
+                name="Traveler is born"
             ),
             self.create_event(
                 "E2",
                 1990,
                 affected_entities=["Traveler"],
-                is_time_travel=True
+                is_time_travel=True,
+                name="Traveler travels to the past"
             ),
             self.create_event(
                 "E3",
@@ -63,7 +69,9 @@ class TestParadoxDetection(unittest.TestCase):
                 affected_entities=["Traveler", "Ancestor"],
                 consequences=[
                     "Prevents ancestor from having a child"
-                ]
+                ],
+                name="Traveler changes the past",
+                contradicts_event_id="E1"
             )
         ]
 
@@ -167,3 +175,4 @@ class TestParadoxAnalysis(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+ 
