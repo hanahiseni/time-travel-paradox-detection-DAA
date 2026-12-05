@@ -1,30 +1,104 @@
+
+from numbers import Real
+
 from src.algorithms.cycle_detection import detect_cycle
 from src.algorithms.topological_sort import topological_sort
 
 
+def is_valid_timestamp(value):
+    return isinstance(value, Real) and not isinstance(value, bool)
+
+
 def validate_timeline(timeline, graph):
     errors = []
+    events = timeline.get_all_events()
+    event_map = {
+        event.id: event
+        for event in events
+    }
 
-    for event in timeline.get_all_events():
+    for event in events:
+        if not is_valid_timestamp(event.timestamp):
+            errors.append(
+                f"Event {event.id} has an invalid timestamp"
+            )
+            continue
+
+        if event.is_time_travel:
+            if not is_valid_timestamp(event.destination_time):
+                errors.append(
+                    f"Time travel event {event.id} has an invalid destination time"
+                )
+        elif event.destination_time is not None:
+            errors.append(
+                f"Event {event.id} has a destination time but is not a time travel event"
+            )
+
         for dependency in event.dependencies:
-            if not timeline.event_exists(dependency):
+            if dependency not in event_map:
                 errors.append(
                     f"Event {event.id} depends on missing event {dependency}"
                 )
+                continue
+
+            dependency_event = event_map[dependency]
+
+            if not is_valid_timestamp(dependency_event.timestamp):
+                continue
+
+            dependency_time = dependency_event.timestamp
+
+            if (
+                dependency_event.is_time_travel
+                and is_valid_timestamp(dependency_event.destination_time)
+            ):
+                dependency_time = dependency_event.destination_time
+
+            if event.timestamp < dependency_time:
+                errors.append(
+                    f"Event {event.id} occurs before its dependency {dependency}"
+                )
 
     for operation in timeline.get_time_travel_operations():
-        if not timeline.event_exists(operation.target_event_id):
+        target = event_map.get(operation.target_event_id)
+
+        if target is None:
             errors.append(
                 f"Operation {operation.operation_id} targets a missing event"
             )
+            continue
 
-    if detect_cycle(graph):
-        errors.append("Causal dependency graph contains a cycle")
+        if operation.operation_type == "delay":
+            if not is_valid_timestamp(operation.new_timestamp):
+                errors.append(
+                    f"Delay operation {operation.operation_id} has an invalid new timestamp"
+                )
+
+        elif operation.operation_type == "modify":
+            if not isinstance(operation.modifications, dict):
+                errors.append(
+                    f"Modify operation {operation.operation_id} has invalid modifications"
+                )
+
+        elif operation.operation_type == "prevent":
+            if not target.is_time_travel:
+                errors.append(
+                    f"Prevent operation {operation.operation_id} targets an event that is not time travel"
+                )
+
+    has_cycle = detect_cycle(graph)
+
+    if has_cycle:
+        errors.append(
+            "Causal dependency graph contains a cycle"
+        )
 
     order = topological_sort(graph)
 
-    if order is None:
-        errors.append("Timeline cannot be topologically ordered")
+    if order is None and not has_cycle:
+        errors.append(
+            "Timeline cannot be topologically ordered"
+        )
 
     return {
         "is_valid": len(errors) == 0,
