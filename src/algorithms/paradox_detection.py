@@ -1,3 +1,4 @@
+
 def is_birth_event(event):
     name = getattr(event, "name", "")
     consequences = getattr(event, "consequences", [])
@@ -21,14 +22,27 @@ def detect_paradoxes(timeline, graph):
     events = timeline.get_all_events()
 
     for event in events:
-        consequences = " ".join(event.consequences).lower()
-
-        prevents_birth = (
-            "prevented from having a child" in consequences
-            or "prevents ancestor from having a child" in consequences
+        contradicted_event_id = getattr(
+            event,
+            "contradicts_event_id",
+            None
         )
 
-        if not prevents_birth:
+        if not contradicted_event_id:
+            continue
+
+        birth_event = next(
+            (
+                item for item in events
+                if item.id == contradicted_event_id
+            ),
+            None
+        )
+
+        if birth_event is None:
+            continue
+
+        if not is_birth_event(birth_event):
             continue
 
         travelers = [
@@ -38,43 +52,34 @@ def detect_paradoxes(timeline, graph):
         ]
 
         for traveler in travelers:
-            birth_events = [
-                item for item in events
-                if traveler in item.affected_entities
-                and item.timestamp > event.timestamp
-                and (
-                    is_birth_event(item)
-                    or not getattr(item, "name", "")
-                )
-            ]
-
             travel_events = [
                 item for item in events
-                if item.is_time_travel
+                if getattr(item, "is_time_travel", False)
                 and traveler in item.affected_entities
             ]
 
-            if birth_events and travel_events:
-                birth_event = birth_events[0]
-                travel_event = travel_events[0]
+            if not travel_events:
+                continue
 
-                paradoxes.append({
-                    "type": "Grandfather paradox",
-                    "events": [
-                        birth_event.id,
-                        travel_event.id,
-                        event.id
-                    ],
-                    "responsible_dependency": (
-                        f"{travel_event.id} changes the past "
-                        f"and prevents the event {birth_event.id}"
-                    ),
-                    "description": (
-                        f"{traveler} travels to the past and prevents "
-                        "an ancestor from having a child, contradicting "
-                        "the event that establishes the traveler's birth."
-                    )
-                })
+            travel_event = travel_events[0]
+
+            paradoxes.append({
+                "type": "Grandfather paradox",
+                "events": [
+                    birth_event.id,
+                    travel_event.id,
+                    event.id
+                ],
+                "responsible_dependency": (
+                    f"{travel_event.id} changes the past "
+                    f"and contradicts the event {birth_event.id}"
+                ),
+                "description": (
+                    f"{traveler} travels to the past and changes "
+                    f"an event that contradicts {birth_event.id}, "
+                    "the event that establishes the traveler's birth."
+                )
+            })
 
     from src.algorithms.scc import find_scc
 
@@ -91,4 +96,4 @@ def detect_paradoxes(timeline, graph):
                 )
             })
 
-    return paradoxes 
+    return paradoxes
