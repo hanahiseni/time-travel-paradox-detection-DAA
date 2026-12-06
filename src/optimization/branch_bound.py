@@ -16,11 +16,25 @@ def get_timeline_state(timeline, start_index):
             repr(event.consequences),
             repr(event.modification_cost),
             repr(event.is_time_travel),
-            repr(event.destination_time)
+            repr(event.destination_time),
+            repr(getattr(event, "contradicts_event_id", None))
+        ))
+
+    operations = []
+
+    for operation in timeline.get_time_travel_operations():
+        operations.append((
+            repr(operation.operation_id),
+            repr(operation.operation_type),
+            repr(operation.target_event_id),
+            repr(operation.cost),
+            repr(operation.new_timestamp),
+            repr(operation.modifications)
         ))
 
     return (
         tuple(events),
+        tuple(operations),
         start_index
     )
 
@@ -120,4 +134,3 @@ def branch_and_bound(
         "search_limit_reached": search_limit_reached,
         "optimality_proven": not search_limit_reached
     }
- 
