@@ -115,11 +115,11 @@ def generate_alternative_timelines(
             excluded_ids | {current_event.id}
         )
 
-    if max_alternatives > 0 and events:
+    if max_alternatives > 0:
         explore(0, set(), set())
     else:
         skipped_due_to_limit = total_combinations
-        search_limit_reached = max_alternatives <= 0
+        search_limit_reached = True
 
     if metrics is not None:
         not_explored = (
@@ -144,3 +144,4 @@ def generate_alternative_timelines(
         })
 
     return alternatives
+ 

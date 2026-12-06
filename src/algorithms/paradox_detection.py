@@ -61,7 +61,25 @@ def detect_paradoxes(timeline, graph):
             if not travel_events:
                 continue
 
-            travel_event = travel_events[0]
+            valid_travel_events = [
+                item for item in travel_events
+                if (
+                    isinstance(
+                        getattr(item, "destination_time", None),
+                        (int, float)
+                    )
+                    and not isinstance(item.destination_time, bool)
+                    and item.destination_time <= event.timestamp
+                )
+            ]
+
+            if not valid_travel_events:
+                continue
+
+            travel_event = max(
+                valid_travel_events,
+                key=lambda item: item.timestamp
+            )
 
             paradoxes.append({
                 "type": "Grandfather paradox",
@@ -76,7 +94,8 @@ def detect_paradoxes(timeline, graph):
                 ),
                 "description": (
                     f"{traveler} travels to the past and changes "
-                    f"an event that contradicts {birth_event.id}, "
+                    "an event that contradicts "
+                    f"{birth_event.id}, "
                     "the event that establishes the traveler's birth."
                 )
             })

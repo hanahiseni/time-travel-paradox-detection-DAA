@@ -17,7 +17,8 @@ class TestParadoxDetection(unittest.TestCase):
         consequences=None,
         is_time_travel=False,
         name="",
-        contradicts_event_id=None
+        contradicts_event_id=None,
+        destination_time=None
     ):
         return SimpleNamespace(
             id=event_id,
@@ -26,7 +27,8 @@ class TestParadoxDetection(unittest.TestCase):
             affected_entities=affected_entities or [],
             consequences=consequences or [],
             is_time_travel=is_time_travel,
-            contradicts_event_id=contradicts_event_id
+            contradicts_event_id=contradicts_event_id,
+            destination_time=destination_time
         )
 
     def create_timeline(self, events):
@@ -61,6 +63,7 @@ class TestParadoxDetection(unittest.TestCase):
                 1990,
                 affected_entities=["Traveler"],
                 is_time_travel=True,
+                destination_time=1990,
                 name="Traveler travels to the past"
             ),
             self.create_event(
@@ -90,6 +93,51 @@ class TestParadoxDetection(unittest.TestCase):
         self.assertEqual(
             paradoxes[0]["events"],
             ["E1", "E2", "E3"]
+        )
+
+    def test_detect_correct_travel_event_with_multiple_trips(self):
+        events = [
+            self.create_event(
+                "E1",
+                2000,
+                name="Traveler is born"
+            ),
+            self.create_event(
+                "E2",
+                1980,
+                affected_entities=["Traveler"],
+                is_time_travel=True,
+                destination_time=1980,
+                name="Traveler travels to 1980"
+            ),
+            self.create_event(
+                "E3",
+                1990,
+                affected_entities=["Traveler"],
+                is_time_travel=True,
+                destination_time=1990,
+                name="Traveler travels to 1990"
+            ),
+            self.create_event(
+                "E4",
+                1995,
+                affected_entities=["Traveler"],
+                name="Traveler changes the past",
+                contradicts_event_id="E1"
+            )
+        ]
+
+        graph = Graph()
+
+        paradoxes = detect_paradoxes(
+            self.create_timeline(events),
+            graph
+        )
+
+        self.assertEqual(len(paradoxes), 1)
+        self.assertEqual(
+            paradoxes[0]["events"],
+            ["E1", "E3", "E4"]
         )
 
     def test_detect_causal_cycle(self):
@@ -175,4 +223,3 @@ class TestParadoxAnalysis(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
- 
