@@ -15,22 +15,23 @@ The system models historical events and their dependencies using a directed grap
 - **Strongly Connected Components:** Identifies strongly connected components using Tarjan's algorithm.
 - **Graph Condensation:** Represents strongly connected components as a condensed directed acyclic graph.
 - **Paradox Detection:** Detects causal contradictions, including the Grandfather Paradox.
-- **Paradox Analysis:** Identifies events and dependencies responsible for causal cycles.
+- **Paradox Analysis:** Identifies events and dependencies responsible for causal contradictions.
 - **Timeline Validation:** Checks event dependencies, timestamps, chronological order, and time-travel operations.
 - **Alternative Timelines:** Generates alternative valid timelines using search and pruning techniques.
 - **Timeline Optimization:** Uses the Branch and Bound algorithm to find minimum-cost timeline repairs.
 - **Algorithm Comparison:** Compares graph algorithms based on execution time and theoretical complexity.
 - **Performance Analysis:** Measures execution time and memory usage during timeline analysis.
+- **Scalability Testing:** Evaluates the system using timelines with different numbers of events.
 
 ## Algorithms
 
 | Algorithm | Purpose | Time Complexity |
 |---|---|---|
 | DFS Cycle Detection | Detects cycles in the directed graph | O(V + E) |
-| Topological Sort | Finds a valid ordering of events | O(V + E) |
+| Topological Sort (Kahn's Algorithm) | Finds a valid ordering of events | O(V + E) |
 | Tarjan SCC | Identifies strongly connected components | O(V + E) |
 | Graph Condensation | Constructs a condensed graph from strongly connected components | O(V + E) |
-| Alternative Timeline Search | Explores valid event combinations | Exponential in the worst case |
+| Alternative Timeline Search | Explores valid event combinations | O(2^V × (V + E)) in the worst case |
 | Branch and Bound | Finds minimum-cost timeline repairs | Exponential in the worst case |
 
 Where:
@@ -94,6 +95,7 @@ time-travel-paradox-detection-DAA/
 |   |-- test_paradox.py
 |   |-- test_performance.py
 |   |-- test_repair.py
+|   |-- test_scalability.py
 |   |-- test_timeline_validation.py
 |   |-- __init__.py
 |
@@ -154,13 +156,16 @@ The test suite covers:
 
 - Graph operations and graph representation.
 - Cycle detection and paradox analysis.
+- Strongly connected components and graph condensation.
+- Topological sorting.
 - Timeline validation.
 - Alternative timeline generation.
-- Branch and Bound timeline state identification.
+- Branch and Bound algorithm.
 - Timeline repair operations and minimum-cost repair.
 - Performance metrics.
+- Scalability testing with a 50-event timeline.
 
-The project currently includes **67 automated tests**, all of which pass successfully.
+The project currently includes **68 automated tests**, all of which pass successfully.
 
 ## Performance Evaluation
 
@@ -170,9 +175,12 @@ The system evaluates timelines of different sizes and records:
 - Memory usage.
 - Number of analyzed events.
 - Number of explored alternative timelines.
+- Number of examined combinations.
 - Number of pruned search states.
 - Minimum repair cost.
 - Search-space reduction.
+- Whether the search limit was reached.
+- Whether optimality was proven.
 
 These measurements help evaluate algorithm behavior and compare performance as the number of events increases.
 
