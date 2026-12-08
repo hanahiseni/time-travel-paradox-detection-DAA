@@ -1,4 +1,5 @@
 
+
 import time
 
 from src.algorithms.cycle_detection import detect_cycle
@@ -6,7 +7,7 @@ from src.algorithms.topological_sort import topological_sort
 from src.algorithms.scc import find_scc
 
 
-def compare_algorithms(graph):
+def compare_algorithms(graph, repetitions=10):
     algorithms = {
         "DFS Cycle Detection": {
             "function": detect_cycle,
@@ -28,14 +29,19 @@ def compare_algorithms(graph):
     results = {}
 
     for name, details in algorithms.items():
-        start_time = time.perf_counter()
+        execution_times = []
+        result = None
 
-        result = details["function"](graph)
+        for _ in range(repetitions):
+            start_time = time.perf_counter()
+            result = details["function"](graph)
+            end_time = time.perf_counter()
 
-        end_time = time.perf_counter()
+            execution_times.append(end_time - start_time)
 
         results[name] = {
-            "execution_time": end_time - start_time,
+            "execution_time": sum(execution_times) / repetitions,
+            "repetitions": repetitions,
             "time_complexity": details["time_complexity"],
             "space_complexity": details["space_complexity"],
             "result": result

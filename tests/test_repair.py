@@ -293,6 +293,31 @@ class TestTimelineRepair(unittest.TestCase):
         self.assertIsNone(result["repaired_timeline"])
         self.assertIsNone(result["total_cost"])
 
+class TestTimeTravelOperationValidation(unittest.TestCase):
+
+    def test_negative_cost(self):
+        with self.assertRaises(ValueError):
+            TimeTravelOperation("OP1", "remove", "E1", -5)
+
+    def test_boolean_cost(self):
+        with self.assertRaises(ValueError):
+            TimeTravelOperation("OP1", "remove", "E1", True)
+
+    def test_string_cost(self):
+        with self.assertRaises(ValueError):
+            TimeTravelOperation("OP1", "remove", "E1", "5")
+
+    def test_nan_cost(self):
+        with self.assertRaises(ValueError):
+            TimeTravelOperation("OP1", "remove", "E1", float("nan"))
+
+    def test_infinite_cost(self):
+        with self.assertRaises(ValueError):
+            TimeTravelOperation("OP1", "remove", "E1", float("inf"))
+
+    def test_valid_zero_cost(self):
+        operation = TimeTravelOperation("OP1", "remove", "E1", 0)
+        self.assertEqual(operation.cost, 0)
 
 if __name__ == "__main__":
     unittest.main()

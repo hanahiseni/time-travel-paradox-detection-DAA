@@ -28,6 +28,7 @@ def load_timeline(file_path):
             modification_cost=event_data.get("modification_cost", 1),
             is_time_travel=event_data.get("is_time_travel", False),
             destination_time=event_data.get("destination_time"),
+            target_event_id=event_data.get("target_event_id"),
             contradicts_event_id=event_data.get("contradicts_event_id")
         )
 

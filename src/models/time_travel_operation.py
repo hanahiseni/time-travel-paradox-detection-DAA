@@ -1,4 +1,8 @@
 
+from numbers import Real
+from math import isfinite
+
+
 class TimeTravelOperation:
 
     VALID_OPERATIONS = [
@@ -20,8 +24,13 @@ class TimeTravelOperation:
         if operation_type not in self.VALID_OPERATIONS:
             raise ValueError("Invalid operation type")
 
-        if cost < 0:
-            raise ValueError("Operation cost cannot be negative")
+        if (
+            not isinstance(cost, Real)
+            or isinstance(cost, bool)
+            or not isfinite(cost)
+            or cost < 0
+        ):
+            raise ValueError("Operation cost must be a finite non-negative number")
 
         self.operation_id = operation_id
         self.operation_type = operation_type

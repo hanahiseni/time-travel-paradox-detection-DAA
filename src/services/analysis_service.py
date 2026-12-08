@@ -6,6 +6,7 @@ from src.algorithms.timeline_validation import validate_timeline
 from src.algorithms.topological_sort import topological_sort
 from src.algorithms.algorithm_comparison import compare_algorithms
 from src.algorithms.alternative_timelines import generate_alternative_timelines
+from src.algorithms.graph_condensation import build_condensation_graph
 from src.algorithms.timeline_repair import (
     find_minimum_repair,
     build_graph
@@ -19,6 +20,10 @@ class AnalysisService:
 
     def analyze_timeline(self, timeline):
         graph = self.timeline_service.build_graph(timeline)
+
+        condensation_graph, component_map, components = (
+            build_condensation_graph(graph)
+        )
 
         validation = validate_timeline(timeline, graph)
         paradoxes = detect_paradoxes(timeline, graph)
@@ -114,5 +119,15 @@ class AnalysisService:
             "alternative_timelines": alternatives,
             "alternative_metrics": alternative_metrics,
             "repair": repair_result,
-            "metrics": metrics
+            "metrics": metrics,
+            "strongly_connected_components": components,
+            "component_map": component_map,
+            "condensation_graph": {
+                "nodes": condensation_graph.get_nodes(),
+                "edges": [
+                    [node, neighbor]
+                    for node in condensation_graph.get_nodes()
+                    for neighbor in condensation_graph.get_neighbors(node)
+                ]
+            }
         }
