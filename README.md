@@ -2,42 +2,44 @@
 
 ## Project Description
 
-This project is a graph-based system developed to detect time-travel paradoxes, analyze causal dependencies between historical events, validate timelines, and find minimum-cost repairs.
+This project is a graph-based system for analyzing historical timelines and time-travel operations. It models events and their causal dependencies, checks timeline consistency, detects causal paradoxes, and searches for lower-cost repairs when inconsistencies are found.
 
-The system models historical events and their dependencies using a directed graph. It applies graph algorithms and optimization techniques to identify inconsistencies, analyze causal relationships, and generate alternative valid timelines.
+The system is implemented in Python. Timeline data is provided through JSON input files, while graph algorithms and optimization techniques are used to analyze the events and possible timeline modifications.
 
 ## Features
 
-- **Timeline Modeling:** Represents historical events, timestamps, dependencies, and time-travel operations.
-- **Graph Representation:** Models causal relationships between events using a directed graph.
-- **Cycle Detection:** Detects cycles in event dependencies using Depth-First Search (DFS).
-- **Topological Sorting:** Determines a valid ordering of events using Kahn's algorithm.
-- **Strongly Connected Components:** Identifies strongly connected components using Tarjan's algorithm.
-- **Graph Condensation:** Represents strongly connected components as a condensed directed acyclic graph.
-- **Paradox Detection:** Detects causal contradictions, including the Grandfather Paradox.
-- **Paradox Analysis:** Identifies events and dependencies responsible for causal contradictions.
-- **Timeline Validation:** Checks event dependencies, timestamps, chronological order, and time-travel operations.
-- **Alternative Timelines:** Generates alternative valid timelines using search and pruning techniques.
-- **Timeline Optimization:** Uses the Branch and Bound algorithm to find minimum-cost timeline repairs.
-- **Algorithm Comparison:** Compares graph algorithms based on execution time and theoretical complexity.
-- **Performance Analysis:** Measures execution time and memory usage during timeline analysis.
-- **Scalability Testing:** Evaluates the system using timelines with different numbers of events.
+- **Timeline Modeling:** Stores historical events, timestamps, locations, affected entities, dependencies, consequences, and time-travel information.
+- **Directed Graph Representation:** Represents events as vertices and causal/dependency relationships as directed edges.
+- **Cycle Detection:** Uses Depth-First Search (DFS) to detect cycles in the event graph.
+- **Topological Sorting:** Uses Kahn's algorithm to produce a valid ordering when the graph is acyclic.
+- **Strongly Connected Components:** Uses Tarjan's algorithm to identify strongly connected components.
+- **Graph Condensation:** Builds a condensed graph in which strongly connected components are represented as single vertices.
+- **Paradox Detection:** Detects causal contradictions, including Grandfather Paradox cases represented by the input event data.
+- **Paradox Analysis:** Reports events involved in a detected paradox and analyzes the causal path associated with it.
+- **Timeline Validation:** Checks event references, dependencies, timestamps, chronological constraints, and time-travel target relationships.
+- **Alternative Timeline Search:** Searches combinations of events for alternative timelines and applies pruning and an exploration limit.
+- **Timeline Repair:** Evaluates available repair operations and their costs to find a consistent repair with minimum cost among the operations supplied to the optimizer.
+- **Algorithm Comparison:** Compares selected graph algorithms using measured execution time and theoretical complexity information.
+- **Performance Measurement:** Records execution time and Python-traced memory usage, along with search and analysis metrics.
+- **Scalability Testing:** Includes test cases for timelines of different sizes, including a 50-event test case.
 
-## Algorithms
+## Algorithms and Complexity
 
-| Algorithm | Purpose | Time Complexity |
-|---|---|---|
-| DFS Cycle Detection | Detects cycles in the directed graph | O(V + E) |
-| Topological Sort (Kahn's Algorithm) | Finds a valid ordering of events | O(V + E) |
-| Tarjan SCC | Identifies strongly connected components | O(V + E) |
-| Graph Condensation | Constructs a condensed graph from strongly connected components | O(V + E) |
-| Alternative Timeline Search | Explores valid event combinations | O(2^V × (V + E)) in the worst case |
-| Branch and Bound | Finds minimum-cost timeline repairs | Exponential in the worst case |
+Let:
 
-Where:
+- **V** be the number of vertices (events) in the graph.
+- **E** be the number of directed edges (dependencies/causal relationships).
 
-- **V** represents the number of vertices (events).
-- **E** represents the number of edges (dependencies).
+| Algorithm | Purpose | Time Complexity | Space Complexity |
+|---|---|---:|---:|
+| DFS Cycle Detection | Detects cycles in a directed graph | O(V + E) | O(V) |
+| Topological Sort (Kahn's Algorithm) | Produces a topological ordering of an acyclic graph | O(V + E) | O(V) |
+| Tarjan SCC | Finds strongly connected components | O(V + E) | O(V) |
+| Graph Condensation | Constructs a graph of strongly connected components | O(V + E) | O(V + E) |
+| Alternative Timeline Search | Explores combinations of events and checks candidate timelines | O(2^V × (V + E)) worst case | O(V + E) per stored graph/candidate, excluding accumulated results |
+| Branch and Bound | Searches for a minimum-cost repair among supplied operations | Exponential in the worst case | Exponential in the worst case, depending on the search tree |
+
+The alternative-timeline and Branch and Bound searches can have exponential worst-case complexity. Pruning and configured exploration limits reduce the amount of search performed in practice, but do not change the worst-case complexity guarantee.
 
 ## Project Structure
 
@@ -68,8 +70,8 @@ time-travel-paradox-detection-DAA/
 |   |
 |   |-- models/
 |   |   |-- event.py
-|   |   |-- timeline_model.py
 |   |   |-- time_travel_operation.py
+|   |   |-- timeline_model.py
 |   |   |-- __init__.py
 |   |
 |   |-- optimization/
@@ -89,9 +91,11 @@ time-travel-paradox-detection-DAA/
 |       |-- __init__.py
 |
 |-- tests/
+|   |-- test_algorithm_comparison.py
 |   |-- test_alternatives.py
 |   |-- test_branch_bound.py
 |   |-- test_graph.py
+|   |-- test_graph_condensation.py
 |   |-- test_paradox.py
 |   |-- test_performance.py
 |   |-- test_repair.py
@@ -106,21 +110,21 @@ time-travel-paradox-detection-DAA/
 
 ## Input Data
 
-The project includes four JSON timeline files:
+The project includes four JSON files in `data/input/`:
 
-- **Small Timeline:** Contains 4 events and is used to test the system with a small dataset.
-- **Medium Timeline:** Contains 8 events and is used to evaluate the system with a medium-sized dataset.
-- **Large Timeline:** Contains 20 events and is used to evaluate the system with a larger dataset.
-- **Sample Timeline:** Provides an additional example of timeline input data.
+- **small_timeline.json:** A small timeline containing 4 events.
+- **medium_timeline.json:** A medium timeline containing 8 events.
+- **large_timeline.json:** A larger timeline containing 20 events.
+- **sample_timeline.json:** An additional example containing event and time-travel information.
 
-Input timelines are stored in JSON format and contain event information, timestamps, causal dependencies, consequences, and time-travel operations.
+The input data can describe event identifiers, names, timestamps, locations, affected entities, dependencies, consequences, time-travel targets, contradiction references, modification costs, time-travel operations, and the maximum number of alternative timelines to explore, where applicable.
 
 ## Installation and Execution
 
 ### Requirements
 
 - Python 3
-- Git
+- Git (required only for cloning the repository)
 
 ### Clone the repository
 
@@ -140,54 +144,67 @@ cd time-travel-paradox-detection-DAA
 py main.py
 ```
 
-The application analyzes the Small, Medium, and Large timelines and displays the results in the console.
+The application analyzes the Small, Medium, and Large timelines and prints the analysis, validation, paradox detection, repair, alternative-search, algorithm-comparison, and performance results in the console.
+
+If the `py` launcher is not available on your system, run the application with:
+
+```bash
+python main.py
+```
 
 ## Testing
 
-The project uses Python's built-in `unittest` framework for automated testing.
+The project uses Python's built-in `unittest` framework.
 
-Run all tests using:
+Run all tests from the project root directory:
 
 ```bash
 py -m unittest discover -s tests -v
 ```
 
+Alternatively:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 The test suite covers:
 
-- Graph operations and graph representation.
-- Cycle detection and paradox analysis.
+- Graph creation and graph operations.
+- Cycle detection and topological sorting.
 - Strongly connected components and graph condensation.
-- Topological sorting.
-- Timeline validation.
-- Alternative timeline generation.
-- Branch and Bound algorithm.
-- Timeline repair operations and minimum-cost repair.
-- Performance metrics.
-- Scalability testing with a 50-event timeline.
+- Paradox detection and paradox analysis.
+- Timeline validation, including time-travel target relationships.
+- Alternative timeline generation and search limits.
+- Branch and Bound optimization.
+- Timeline repair operations and repair costs.
+- Algorithm comparison.
+- Execution-time and memory measurements.
+- Scalability testing, including a 50-event timeline.
 
-The project currently includes **68 automated tests**, all of which pass successfully.
+The latest test run recorded during project development completed **93 automated tests successfully**.
 
 ## Performance Evaluation
 
-The system evaluates timelines of different sizes and records:
+During execution, the system records performance and search metrics, including:
 
 - Execution time.
-- Memory usage.
+- Python-traced memory usage.
 - Number of analyzed events.
-- Number of explored alternative timelines.
-- Number of examined combinations.
-- Number of pruned search states.
-- Minimum repair cost.
-- Search-space reduction.
-- Whether the search limit was reached.
-- Whether optimality was proven.
+- Number of alternative timelines or candidate combinations examined.
+- Number of explored and pruned search states.
+- Minimum repair cost found.
+- Search-space reduction and pruning measurements.
+- Whether the configured search limit was reached.
+- Whether optimality was proven for the repair search.
 
-These measurements help evaluate algorithm behavior and compare performance as the number of events increases.
+Memory measurements use Python's `tracemalloc` and therefore represent traced Python memory allocations rather than the total memory used by the operating-system process.
 
 ## Technologies
 
-- Python
-- Graph Algorithms
+- Python 3
+- Directed Graphs and Graph Algorithms
 - JSON
-- Git and GitHub
-- Unit Testing (`unittest`)
+- Branch and Bound Optimization
+- Python `unittest`
+- Git and GitHub 
