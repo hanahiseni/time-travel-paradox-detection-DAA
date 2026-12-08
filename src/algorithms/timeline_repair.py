@@ -1,4 +1,7 @@
 
+
+from numbers import Real
+
 from src.algorithms.graph import Graph
 from src.algorithms.timeline_validation import validate_timeline
 from src.algorithms.paradox_detection import detect_paradoxes
@@ -20,6 +23,9 @@ def build_graph(timeline):
 
 
 def remove_dependent_events(timeline, event_id):
+    if not timeline.event_exists(event_id):
+        return False
+
     events_to_remove = {event_id}
 
     changed = True
@@ -53,23 +59,45 @@ def mark_operation_applied(timeline, operation):
 
 
 def apply_repair(timeline, operation):
-    if operation.operation_type == "remove":
-        if not timeline.event_exists(operation.target_event_id):
-            return False
+    if (
+        not isinstance(operation.cost, Real)
+        or isinstance(operation.cost, bool)
+        or operation.cost < 0
+    ):
+        return False
 
+    if operation.operation_type == "remove":
         result = remove_dependent_events(
             timeline,
             operation.target_event_id
         )
 
     elif operation.operation_type == "modify":
+        event = timeline.get_event(operation.target_event_id)
+
+        if (
+            event is None
+            or not isinstance(operation.modifications, dict)
+            or not operation.modifications
+        ):
+            return False
+
+        if any(
+            not hasattr(event, attribute)
+            for attribute in operation.modifications
+        ):
+            return False
+
         result = timeline.update_event(
             operation.target_event_id,
             **operation.modifications
         )
 
     elif operation.operation_type == "delay":
-        if operation.new_timestamp is None:
+        if (
+            not isinstance(operation.new_timestamp, Real)
+            or isinstance(operation.new_timestamp, bool)
+        ):
             return False
 
         result = timeline.update_event(
@@ -114,4 +142,3 @@ def find_minimum_repair(timeline, repair_operations, max_states=1000):
         is_consistent=is_consistent,
         max_states=max_states
     )
- 

@@ -9,20 +9,35 @@ def is_valid_timestamp(value):
     return isinstance(value, Real) and not isinstance(value, bool)
 
 
+def is_valid_cost(value):
+    return (
+        isinstance(value, Real)
+        and not isinstance(value, bool)
+        and value >= 0
+    )
+
+
 def validate_timeline(timeline, graph):
     errors = []
     events = timeline.get_all_events()
+
     event_map = {
         event.id: event
         for event in events
     }
+
+    expected_edges = set()
 
     for event in events:
         if not is_valid_timestamp(event.timestamp):
             errors.append(
                 f"Event {event.id} has an invalid timestamp"
             )
-            continue
+
+        if not is_valid_cost(event.modification_cost):
+            errors.append(
+                f"Event {event.id} has an invalid modification cost"
+            )
 
         if event.is_time_travel:
             if not is_valid_timestamp(event.destination_time):
@@ -41,9 +56,14 @@ def validate_timeline(timeline, graph):
                 )
                 continue
 
+            expected_edges.add((dependency, event.id))
+
             dependency_event = event_map[dependency]
 
-            if not is_valid_timestamp(dependency_event.timestamp):
+            if (
+                not is_valid_timestamp(event.timestamp)
+                or not is_valid_timestamp(dependency_event.timestamp)
+            ):
                 continue
 
             dependency_time = dependency_event.timestamp
@@ -59,12 +79,47 @@ def validate_timeline(timeline, graph):
                     f"Event {event.id} occurs before its dependency {dependency}"
                 )
 
+    graph_nodes = set(graph.get_nodes())
+    expected_nodes = set(event_map)
+
+    if graph_nodes != expected_nodes:
+        errors.append(
+            "Graph nodes do not match timeline events"
+        )
+
+    actual_edges = set()
+
+    for node in graph.get_nodes():
+        for neighbor in graph.get_neighbors(node):
+            actual_edges.add((node, neighbor))
+
+    if actual_edges != expected_edges:
+        errors.append(
+            "Graph edges do not match timeline dependencies"
+        )
+
     for operation in timeline.get_time_travel_operations():
         target = event_map.get(operation.target_event_id)
 
         if target is None:
             errors.append(
                 f"Operation {operation.operation_id} targets a missing event"
+            )
+            continue
+
+        if not is_valid_cost(operation.cost):
+            errors.append(
+                f"Operation {operation.operation_id} has an invalid cost"
+            )
+
+        if operation.operation_type not in (
+            "remove",
+            "modify",
+            "delay",
+            "prevent"
+        ):
+            errors.append(
+                f"Operation {operation.operation_id} has an invalid operation type"
             )
             continue
 
@@ -75,9 +130,30 @@ def validate_timeline(timeline, graph):
                 )
 
         elif operation.operation_type == "modify":
-            if not isinstance(operation.modifications, dict):
+            if (
+                not isinstance(operation.modifications, dict)
+                or not operation.modifications
+            ):
                 errors.append(
                     f"Modify operation {operation.operation_id} has invalid modifications"
+                )
+            elif any(
+                key not in (
+                    "name",
+                    "timestamp",
+                    "location",
+                    "affected_entities",
+                    "dependencies",
+                    "consequences",
+                    "modification_cost",
+                    "is_time_travel",
+                    "destination_time",
+                    "contradicts_event_id"
+                )
+                for key in operation.modifications
+            ):
+                errors.append(
+                    f"Modify operation {operation.operation_id} contains unsupported fields"
                 )
 
         elif operation.operation_type == "prevent":

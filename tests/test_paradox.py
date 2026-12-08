@@ -79,6 +79,8 @@ class TestParadoxDetection(unittest.TestCase):
         ]
 
         graph = Graph()
+        graph.add_edge("E2", "E3") 
+        
 
         paradoxes = detect_paradoxes(
             self.create_timeline(events),
@@ -128,7 +130,7 @@ class TestParadoxDetection(unittest.TestCase):
         ]
 
         graph = Graph()
-
+        graph.add_edge("E3", "E4")
         paradoxes = detect_paradoxes(
             self.create_timeline(events),
             graph

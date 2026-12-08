@@ -65,7 +65,8 @@
             "consequences": [
                 "Ancestor A is prevented from having a child"
             ],
-            "modification_cost": 3
+            "modification_cost": 3,
+            "contradicts_event_id": "E1"
         }
     ],
     "time_travel_operations": [
