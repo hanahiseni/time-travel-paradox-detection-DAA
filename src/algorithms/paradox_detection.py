@@ -1,5 +1,4 @@
 
-
 from collections import deque
 
 from src.algorithms.scc import find_scc
@@ -89,6 +88,15 @@ def detect_paradoxes(timeline, graph):
 
             for travel_event in events:
                 if not getattr(travel_event, "is_time_travel", False):
+                    continue
+
+                target_event_id = getattr(
+                    travel_event,
+                    "target_event_id",
+                    None
+                )
+
+                if target_event_id and target_event_id != event.id:
                     continue
 
                 if traveler not in (

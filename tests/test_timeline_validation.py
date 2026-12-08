@@ -16,7 +16,8 @@ class TestTimelineValidation(unittest.TestCase):
         timestamp,
         dependencies=None,
         is_time_travel=False,
-        destination_time=None
+        destination_time=None,
+        target_event_id=None
     ):
         return Event(
             id=event_id,
@@ -24,7 +25,8 @@ class TestTimelineValidation(unittest.TestCase):
             timestamp=timestamp,
             dependencies=dependencies or [],
             is_time_travel=is_time_travel,
-            destination_time=destination_time
+            destination_time=destination_time,
+            target_event_id=target_event_id
         )
 
     def create_timeline(self, events):
@@ -37,24 +39,26 @@ class TestTimelineValidation(unittest.TestCase):
 
     def build_graph(self, timeline):
         graph = Graph()
+        events = timeline.get_all_events()
 
-        for event in timeline.get_all_events():
+        for event in events:
             graph.add_node(event.id)
 
-        for event in timeline.get_all_events():
+        for event in events:
             for dependency in event.dependencies:
                 if timeline.event_exists(dependency):
                     graph.add_edge(dependency, event.id)
+
+            if event.is_time_travel and event.target_event_id:
+                if timeline.event_exists(event.target_event_id):
+                    graph.add_edge(event.id, event.target_event_id)
 
         return graph
 
     def test_empty_timeline(self):
         timeline = self.create_timeline([])
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertTrue(result["is_valid"])
         self.assertEqual(result["errors"], [])
@@ -67,10 +71,7 @@ class TestTimelineValidation(unittest.TestCase):
             self.create_event("E3", 2000, ["E2"])
         ])
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertTrue(result["is_valid"])
         self.assertEqual(result["valid_order"], ["E1", "E2", "E3"])
@@ -80,10 +81,7 @@ class TestTimelineValidation(unittest.TestCase):
             self.create_event("E1", "1900")
         ])
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
         self.assertTrue(result["errors"])
@@ -93,42 +91,25 @@ class TestTimelineValidation(unittest.TestCase):
             self.create_event("E1", True)
         ])
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
 
     def test_time_travel_without_destination_time(self):
         timeline = self.create_timeline([
-            self.create_event(
-                "E1",
-                2000,
-                is_time_travel=True
-            )
+            self.create_event("E1", 2000, is_time_travel=True)
         ])
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
 
     def test_destination_time_for_non_time_travel_event(self):
         timeline = self.create_timeline([
-            self.create_event(
-                "E1",
-                2000,
-                destination_time=1900
-            )
+            self.create_event("E1", 2000, destination_time=1900)
         ])
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
 
@@ -137,10 +118,7 @@ class TestTimelineValidation(unittest.TestCase):
             self.create_event("E1", 2000, ["E99"])
         ])
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
         self.assertTrue(
@@ -153,10 +131,7 @@ class TestTimelineValidation(unittest.TestCase):
             self.create_event("E2", 1900, ["E1"])
         ])
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
 
@@ -166,13 +141,73 @@ class TestTimelineValidation(unittest.TestCase):
             self.create_event("E2", 2000, ["E1"])
         ])
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
         self.assertIsNone(result["valid_order"])
+
+    def test_time_travel_target_is_added_to_graph(self):
+        timeline = self.create_timeline([
+            self.create_event("E1", 1900),
+            self.create_event(
+                "E2",
+                2000,
+                is_time_travel=True,
+                destination_time=1900,
+                target_event_id="E1"
+            )
+        ])
+
+        graph = self.build_graph(timeline)
+
+        self.assertTrue(graph.has_edge("E2", "E1"))
+
+        result = validate_timeline(timeline, graph)
+
+        self.assertTrue(result["is_valid"])
+        self.assertIn("E2", result["valid_order"])
+        self.assertIn("E1", result["valid_order"])
+
+    def test_time_travel_target_missing_event(self):
+        timeline = self.create_timeline([
+            self.create_event(
+                "E1",
+                2000,
+                is_time_travel=True,
+                destination_time=1900,
+                target_event_id="E99"
+            )
+        ])
+
+        result = validate_timeline(timeline, self.build_graph(timeline))
+
+        self.assertFalse(result["is_valid"])
+        self.assertTrue(
+            any("targets missing event E99" in error for error in result["errors"])
+        )
+
+    def test_graph_missing_time_travel_target_edge(self):
+        timeline = self.create_timeline([
+            self.create_event("E1", 1900),
+            self.create_event(
+                "E2",
+                2000,
+                is_time_travel=True,
+                destination_time=1900,
+                target_event_id="E1"
+            )
+        ])
+
+        graph = Graph()
+        graph.add_node("E1")
+        graph.add_node("E2")
+
+        result = validate_timeline(timeline, graph)
+
+        self.assertFalse(result["is_valid"])
+        self.assertTrue(
+            any("Graph edges do not match" in error for error in result["errors"])
+        )
 
     def test_operation_targets_missing_event(self):
         timeline = self.create_timeline([
@@ -180,15 +215,10 @@ class TestTimelineValidation(unittest.TestCase):
         ])
 
         timeline.add_time_travel_operation(
-            TimeTravelOperation(
-                "OP1", "remove", "E99", 5
-            )
+            TimeTravelOperation("OP1", "remove", "E99", 5)
         )
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
 
@@ -207,10 +237,7 @@ class TestTimelineValidation(unittest.TestCase):
             )
         )
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
 
@@ -220,19 +247,13 @@ class TestTimelineValidation(unittest.TestCase):
         ])
 
         timeline.add_time_travel_operation(
-            TimeTravelOperation(
-                "OP1", "prevent", "E1", 5
-            )
+            TimeTravelOperation("OP1", "prevent", "E1", 5)
         )
 
-        result = validate_timeline(
-            timeline,
-            self.build_graph(timeline)
-        )
+        result = validate_timeline(timeline, self.build_graph(timeline))
 
         self.assertFalse(result["is_valid"])
 
 
 if __name__ == "__main__":
     unittest.main()
- 

@@ -8,18 +8,26 @@ from src.algorithms.paradox_detection import detect_paradoxes
 from src.optimization.branch_bound import branch_and_bound
 
 
+
 def build_graph(timeline):
     graph = Graph()
 
-    for event in timeline.get_all_events():
+    events = timeline.get_all_events()
+
+    for event in events:
         graph.add_node(event.id)
 
-    for event in timeline.get_all_events():
+    for event in events:
         for dependency in event.dependencies:
             if timeline.event_exists(dependency):
                 graph.add_edge(dependency, event.id)
 
+        if event.is_time_travel and event.target_event_id:
+            if timeline.event_exists(event.target_event_id):
+                graph.add_edge(event.id, event.target_event_id)
+
     return graph
+
 
 
 def remove_dependent_events(timeline, event_id):

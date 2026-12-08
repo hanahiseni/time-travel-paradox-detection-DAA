@@ -18,6 +18,7 @@ class TestParadoxDetection(unittest.TestCase):
         is_time_travel=False,
         name="",
         contradicts_event_id=None,
+        target_event_id=None,
         destination_time=None
     ):
         return SimpleNamespace(
@@ -28,7 +29,8 @@ class TestParadoxDetection(unittest.TestCase):
             consequences=consequences or [],
             is_time_travel=is_time_travel,
             contradicts_event_id=contradicts_event_id,
-            destination_time=destination_time
+            destination_time=destination_time,
+            target_event_id=target_event_id
         )
 
     def create_timeline(self, events):
@@ -79,8 +81,7 @@ class TestParadoxDetection(unittest.TestCase):
         ]
 
         graph = Graph()
-        graph.add_edge("E2", "E3") 
-        
+        graph.add_edge("E2", "E3")
 
         paradoxes = detect_paradoxes(
             self.create_timeline(events),
@@ -131,6 +132,7 @@ class TestParadoxDetection(unittest.TestCase):
 
         graph = Graph()
         graph.add_edge("E3", "E4")
+
         paradoxes = detect_paradoxes(
             self.create_timeline(events),
             graph
@@ -141,6 +143,78 @@ class TestParadoxDetection(unittest.TestCase):
             paradoxes[0]["events"],
             ["E1", "E3", "E4"]
         )
+
+    def test_detect_paradox_with_matching_target(self):
+        events = [
+            self.create_event(
+                "E1",
+                2000,
+                name="Traveler is born"
+            ),
+            self.create_event(
+                "E2",
+                1990,
+                affected_entities=["Traveler"],
+                is_time_travel=True,
+                destination_time=1990,
+                target_event_id="E3"
+            ),
+            self.create_event(
+                "E3",
+                1995,
+                affected_entities=["Traveler"],
+                name="Traveler changes the past",
+                contradicts_event_id="E1"
+            )
+        ]
+
+        graph = Graph()
+        graph.add_edge("E2", "E3")
+
+        paradoxes = detect_paradoxes(
+            self.create_timeline(events),
+            graph
+        )
+
+        self.assertEqual(len(paradoxes), 1)
+        self.assertEqual(
+            paradoxes[0]["events"],
+            ["E1", "E2", "E3"]
+        )
+
+    def test_ignore_travel_event_with_different_target(self):
+        events = [
+            self.create_event(
+                "E1",
+                2000,
+                name="Traveler is born"
+            ),
+            self.create_event(
+                "E2",
+                1990,
+                affected_entities=["Traveler"],
+                is_time_travel=True,
+                destination_time=1990,
+                target_event_id="E4"
+            ),
+            self.create_event(
+                "E3",
+                1995,
+                affected_entities=["Traveler"],
+                name="Traveler changes the past",
+                contradicts_event_id="E1"
+            )
+        ]
+
+        graph = Graph()
+        graph.add_edge("E2", "E3")
+
+        paradoxes = detect_paradoxes(
+            self.create_timeline(events),
+            graph
+        )
+
+        self.assertEqual(paradoxes, [])
 
     def test_detect_causal_cycle(self):
         graph = Graph()

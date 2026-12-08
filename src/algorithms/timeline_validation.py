@@ -79,6 +79,17 @@ def validate_timeline(timeline, graph):
                     f"Event {event.id} occurs before its dependency {dependency}"
                 )
 
+        if event.is_time_travel and event.target_event_id:
+            if event.target_event_id not in event_map:
+                errors.append(
+                    f"Time travel event {event.id} targets missing event "
+                    f"{event.target_event_id}"
+                )
+            else:
+                expected_edges.add(
+                    (event.id, event.target_event_id)
+                )
+
     graph_nodes = set(graph.get_nodes())
     expected_nodes = set(event_map)
 
@@ -95,7 +106,7 @@ def validate_timeline(timeline, graph):
 
     if actual_edges != expected_edges:
         errors.append(
-            "Graph edges do not match timeline dependencies"
+            "Graph edges do not match timeline dependencies and time travel targets"
         )
 
     for operation in timeline.get_time_travel_operations():
@@ -148,6 +159,7 @@ def validate_timeline(timeline, graph):
                     "modification_cost",
                     "is_time_travel",
                     "destination_time",
+                    "target_event_id",
                     "contradicts_event_id"
                 )
                 for key in operation.modifications
