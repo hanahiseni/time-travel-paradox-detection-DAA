@@ -1,8 +1,9 @@
 
 class TimelineModel:
 
-    def __init__(self, name):
+    def __init__(self, name, max_alternative_timelines=5):
         self.name = name
+        self.max_alternative_timelines = max_alternative_timelines
         self.events = {}
         self.time_travel_operations = []
 

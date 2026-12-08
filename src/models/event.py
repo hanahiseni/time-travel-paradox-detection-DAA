@@ -27,3 +27,4 @@ class Event:
         self.is_time_travel = is_time_travel
         self.destination_time = destination_time
         self.contradicts_event_id = contradicts_event_id
+        

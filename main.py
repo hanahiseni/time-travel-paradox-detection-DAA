@@ -11,7 +11,10 @@ def load_timeline(file_path):
     with open(file_path, "r", encoding="utf-8") as file:
         data = json.load(file)
 
-    timeline = TimelineModel(data["name"])
+    timeline = TimelineModel(
+    data["name"],
+    max_alternative_timelines=data.get("max_alternative_timelines", 5)
+)
 
     for event_data in data["events"]:
         event = Event(

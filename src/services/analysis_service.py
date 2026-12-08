@@ -28,7 +28,7 @@ class AnalysisService:
 
         alternatives = generate_alternative_timelines(
             timeline,
-            max_alternatives=5,
+            max_alternatives=timeline.max_alternative_timelines,
             metrics=alternative_metrics
         )
 
@@ -38,16 +38,16 @@ class AnalysisService:
         )
 
         repair_result = {
-    "repair_found": repair["repair_found"],
-    "total_cost": repair["total_cost"],
-    "explored_timelines": repair["explored_timelines"],
-    "pruned_states": repair.get("pruned_states", 0),
-    "search_limit_reached": repair.get("search_limit_reached", False),
-    "optimality_proven": repair.get("optimality_proven", False),
-    "repair_operations": [],
-    "repaired_timeline": None,
-    "is_consistent": False
-}
+            "repair_found": repair["repair_found"],
+            "total_cost": repair["total_cost"],
+            "explored_timelines": repair["explored_timelines"],
+            "pruned_states": repair.get("pruned_states", 0),
+            "search_limit_reached": repair.get("search_limit_reached", False),
+            "optimality_proven": repair.get("optimality_proven", False),
+            "repair_operations": [],
+            "repaired_timeline": None,
+            "is_consistent": False
+        }
 
         if repair["repair_found"]:
             repaired_timeline = repair["repaired_timeline"]
@@ -91,6 +91,15 @@ class AnalysisService:
                 for operation in repair["repair_operations"]
             ]
 
+        metrics = {
+            "paradoxes_detected": len(paradoxes),
+            "events_analyzed": timeline.get_event_count(),
+            "candidate_timelines_explored": alternative_metrics.get(
+                "explored_candidates", 0
+            ),
+            "minimum_repair_cost": repair_result["total_cost"]
+        }
+
         return {
             "timeline_summary": self.timeline_service.get_timeline_summary(
                 timeline
@@ -104,5 +113,6 @@ class AnalysisService:
             "algorithm_comparison": comparison,
             "alternative_timelines": alternatives,
             "alternative_metrics": alternative_metrics,
-            "repair": repair_result
+            "repair": repair_result,
+            "metrics": metrics
         }

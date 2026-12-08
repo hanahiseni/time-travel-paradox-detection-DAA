@@ -1,6 +1,7 @@
 
 {
     "name": "Medium Timeline",
+    "max_alternative_timelines": 5,
     "events": [
         {
             "id": "E1",
