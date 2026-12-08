@@ -7,6 +7,7 @@ from src.models.time_travel_operation import TimeTravelOperation
 from src.optimization.branch_bound import get_timeline_state
 from src.optimization.branch_bound import branch_and_bound
 
+
 class TestTimelineState(unittest.TestCase):
 
     def create_timeline(self, contradicts_event_id=None):
@@ -25,8 +26,8 @@ class TestTimelineState(unittest.TestCase):
         timeline = self.create_timeline("E2")
 
         self.assertEqual(
-            get_timeline_state(timeline, 0),
-            get_timeline_state(timeline, 0)
+            get_timeline_state(timeline, ()),
+            get_timeline_state(timeline, ())
         )
 
     def test_contradicted_event_is_part_of_state(self):
@@ -34,55 +35,55 @@ class TestTimelineState(unittest.TestCase):
         second_timeline = self.create_timeline("E3")
 
         self.assertNotEqual(
-            get_timeline_state(first_timeline, 0),
-            get_timeline_state(second_timeline, 0)
+            get_timeline_state(first_timeline, ()),
+            get_timeline_state(second_timeline, ())
         )
 
     def test_remaining_operations_are_part_of_state(self):
         first_timeline = self.create_timeline()
         second_timeline = self.create_timeline()
 
-        first_timeline.add_time_travel_operation(
-            TimeTravelOperation("OP1", "remove", "E1", 5)
+        first_operation = TimeTravelOperation(
+            "OP1", "remove", "E1", 5
         )
 
-        second_timeline.add_time_travel_operation(
-            TimeTravelOperation("OP2", "remove", "E1", 5)
+        second_operation = TimeTravelOperation(
+            "OP2", "remove", "E1", 5
         )
+
+        first_timeline.add_time_travel_operation(first_operation)
+        second_timeline.add_time_travel_operation(second_operation)
 
         self.assertNotEqual(
-            get_timeline_state(first_timeline, 0),
-            get_timeline_state(second_timeline, 0)
+            get_timeline_state(first_timeline, (first_operation,)),
+            get_timeline_state(second_timeline, (second_operation,))
         )
 
     def test_operation_parameters_are_part_of_state(self):
         first_timeline = self.create_timeline()
         second_timeline = self.create_timeline()
 
-        first_timeline.add_time_travel_operation(
-            TimeTravelOperation(
-                "OP1",
-                "modify",
-                "E1",
-                5,
-                modifications={"name": "First"}
-            )
+        first_operation = TimeTravelOperation(
+            "OP1",
+            "modify",
+            "E1",
+            5,
+            modifications={"name": "First"}
         )
 
-        second_timeline.add_time_travel_operation(
-            TimeTravelOperation(
-                "OP1",
-                "modify",
-                "E1",
-                5,
-                modifications={"name": "Second"}
-            )
+        second_operation = TimeTravelOperation(
+            "OP1",
+            "modify",
+            "E1",
+            5,
+            modifications={"name": "Second"}
         )
 
         self.assertNotEqual(
-            get_timeline_state(first_timeline, 0),
-            get_timeline_state(second_timeline, 0)
+            get_timeline_state(first_timeline, (first_operation,)),
+            get_timeline_state(second_timeline, (second_operation,))
         )
+
 
 class TestBranchAndBound(unittest.TestCase):
 
@@ -137,6 +138,58 @@ class TestBranchAndBound(unittest.TestCase):
         )
         self.assertTrue(result["optimality_proven"])
 
+    def test_finds_solution_when_operation_order_matters(self):
+        timeline = self.create_timeline()
+
+        operations = [
+            TimeTravelOperation("OP2", "modify", "E1", 1),
+            TimeTravelOperation("OP1", "modify", "E1", 1)
+        ]
+
+        def apply_ordered_repair(current_timeline, operation):
+            event = current_timeline.get_event("E1")
+
+            if event is None:
+                return False
+
+            if operation.operation_id == "OP1":
+                if event.name != "Unresolved event":
+                    return False
+
+                event.name = "Step 1"
+                return True
+
+            if operation.operation_id == "OP2":
+                if event.name != "Step 1":
+                    return False
+
+                event.name = "Step 2"
+                return True
+
+            return False
+
+        def is_ordered_consistent(current_timeline):
+            event = current_timeline.get_event("E1")
+            return event is not None and event.name == "Step 2"
+
+        result = branch_and_bound(
+            timeline,
+            operations,
+            apply_ordered_repair,
+            is_ordered_consistent
+        )
+
+        self.assertTrue(result["repair_found"])
+        self.assertEqual(result["total_cost"], 2)
+        self.assertEqual(
+            [
+                operation.operation_id
+                for operation in result["repair_operations"]
+            ],
+            ["OP1", "OP2"]
+        )
+        self.assertTrue(result["optimality_proven"])
+
     def test_no_repair_solution(self):
         timeline = self.create_timeline()
 
@@ -169,5 +222,7 @@ class TestBranchAndBound(unittest.TestCase):
         self.assertTrue(result["search_limit_reached"])
         self.assertFalse(result["optimality_proven"])
 
+
 if __name__ == "__main__":
     unittest.main()
+ 

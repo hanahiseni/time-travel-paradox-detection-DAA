@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 
-def get_timeline_state(timeline, start_index):
+def get_timeline_state(timeline, remaining_operations):
     events = []
 
     for event in timeline.get_all_events():
@@ -35,7 +35,7 @@ def get_timeline_state(timeline, start_index):
     return (
         tuple(events),
         tuple(operations),
-        start_index
+        tuple(remaining_operations)
     )
 
 
@@ -56,7 +56,7 @@ def branch_and_bound(
 
     search_limit_reached = False
 
-    def search(current_timeline, start_index, current_cost, applied):
+    def search(current_timeline, remaining_indices, current_cost, applied):
         nonlocal best_timeline
         nonlocal best_operations
         nonlocal best_cost
@@ -74,7 +74,7 @@ def branch_and_bound(
 
         state = get_timeline_state(
             current_timeline,
-            start_index
+            remaining_indices
         )
 
         if state in visited and visited[state] <= current_cost:
@@ -90,9 +90,8 @@ def branch_and_bound(
             best_cost = current_cost
             return
 
-        for index in range(start_index, len(repair_operations)):
+        for index in remaining_indices:
             operation = repair_operations[index]
-
             next_cost = current_cost + operation.cost
 
             if next_cost >= best_cost:
@@ -108,16 +107,21 @@ def branch_and_bound(
             if not apply_repair(new_timeline, operation):
                 continue
 
+            next_remaining = tuple(
+                item for item in remaining_indices
+                if item != index
+            )
+
             search(
                 new_timeline,
-                index + 1,
+                next_remaining,
                 next_cost,
                 applied + [operation]
             )
 
     search(
         deepcopy(timeline),
-        0,
+        tuple(range(len(repair_operations))),
         0,
         []
     )

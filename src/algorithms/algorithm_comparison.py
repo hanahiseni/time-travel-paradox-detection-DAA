@@ -1,5 +1,4 @@
 
-
 import time
 
 from src.algorithms.cycle_detection import detect_cycle
@@ -8,6 +7,14 @@ from src.algorithms.scc import find_scc
 
 
 def compare_algorithms(graph, repetitions=10):
+
+    if (
+        not isinstance(repetitions, int)
+        or isinstance(repetitions, bool)
+        or repetitions <= 0
+    ):
+        raise ValueError("Repetitions must be a positive integer.")
+
     algorithms = {
         "DFS Cycle Detection": {
             "function": detect_cycle,
